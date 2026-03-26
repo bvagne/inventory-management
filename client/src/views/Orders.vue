@@ -74,6 +74,43 @@
           </table>
         </div>
       </div>
+
+      <div v-if="restockOrders.length > 0 || restockLoading" class="card restock-orders-card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('restocking.submittedOrders.title') }} ({{ restockOrders.length }})</h3>
+        </div>
+        <div v-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+        <div v-else class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('restocking.submittedOrders.orderNumber') }}</th>
+                <th>{{ t('restocking.submittedOrders.orderDate') }}</th>
+                <th>{{ t('restocking.submittedOrders.expectedDelivery') }}</th>
+                <th>{{ t('restocking.submittedOrders.leadTime') }}</th>
+                <th>{{ t('restocking.submittedOrders.items') }}</th>
+                <th>{{ t('restocking.submittedOrders.totalValue') }}</th>
+                <th>{{ t('restocking.submittedOrders.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>{{ formatDate(order.order_date) }}</td>
+                <td>{{ formatDate(order.expected_delivery) }}</td>
+                <td><span class="badge info">{{ getLeadTimeDays(order) }} days</span></td>
+                <td>{{ t('orders.itemsCount', { count: order.items.length }) }}</td>
+                <td><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td>
+                  <span :class="['badge', getOrderStatusClass(order.status)]">
+                    {{ t(`status.${order.status.toLowerCase()}`) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -95,6 +132,8 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockOrders = ref([])
+    const restockLoading = ref(false)
 
     // Use shared filters
     const {
@@ -122,6 +161,22 @@ export default {
       } finally {
         loading.value = false
       }
+    }
+
+    const loadRestockOrders = async () => {
+      restockLoading.value = true
+      try {
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        // Silent fail — section simply won't appear
+      } finally {
+        restockLoading.value = false
+      }
+    }
+
+    // Calculate lead time in days between order_date and expected_delivery
+    const getLeadTimeDays = (order) => {
+      return Math.round((new Date(order.expected_delivery) - new Date(order.order_date)) / 86400000)
     }
 
     // Watch for filter changes and reload data
@@ -153,7 +208,10 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -165,7 +223,10 @@ export default {
       formatDate,
       currencySymbol,
       translateProductName,
-      translateCustomerName
+      translateCustomerName,
+      restockOrders,
+      restockLoading,
+      getLeadTimeDays
     }
   }
 }
@@ -275,5 +336,9 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+.restock-orders-card {
+  margin-top: 1.5rem;
 }
 </style>

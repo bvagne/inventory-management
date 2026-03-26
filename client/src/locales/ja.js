@@ -4,6 +4,7 @@ export default {
     overview: '概要',
     inventory: '在庫',
     orders: '注文',
+    restocking: '在庫補充',
     finance: '財務',
     demandForecast: '需要予測',
     companyName: '触媒コンポーネンツ',
@@ -309,6 +310,43 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Restocking
+  restocking: {
+    title: '在庫補充',
+    description: '在庫不足品目の補充注文を確認・発注',
+    budget: '利用可能予算',
+    recommendedItems: '推奨品目',
+    noItemsBelowReorder: 'すべての品目が再注文点以上です',
+    noBudgetFit: '予算内に収まる品目がありません',
+    placeOrder: '発注する',
+    orderPlaced: '補充注文が正常に発注されました',
+    orderFailed: '補充注文の発注に失敗しました',
+    totalCost: '合計費用',
+    remainingBudget: '残余予算',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      warehouse: '倉庫',
+      quantityOnHand: '手持数量',
+      reorderPoint: '再注文点',
+      deficit: '不足数',
+      urgency: '緊急度',
+      orderQty: '注文数量',
+      unitCost: '単価',
+      lineTotal: '合計金額'
+    },
+    submittedOrders: {
+      title: '発注済み補充注文',
+      orderNumber: '注文番号',
+      orderDate: '注文日',
+      expectedDelivery: '予定配達日',
+      leadTime: 'リードタイム',
+      totalValue: '合計金額',
+      status: 'ステータス',
+      items: '品目'
+    }
   },
 
   // Common
