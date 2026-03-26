@@ -4,6 +4,7 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
@@ -309,6 +310,43 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Review and place restocking orders for low-inventory items',
+    budget: 'Available Budget',
+    recommendedItems: 'Recommended Items',
+    noItemsBelowReorder: 'All items are at or above their reorder point',
+    noBudgetFit: 'No items fit within the current budget',
+    placeOrder: 'Place Order',
+    orderPlaced: 'Restocking order placed successfully',
+    orderFailed: 'Failed to place restocking order',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      warehouse: 'Warehouse',
+      quantityOnHand: 'On Hand',
+      reorderPoint: 'Reorder Point',
+      deficit: 'Deficit',
+      urgency: 'Urgency',
+      orderQty: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total'
+    },
+    submittedOrders: {
+      title: 'Submitted Restocking Orders',
+      orderNumber: 'Order Number',
+      orderDate: 'Order Date',
+      expectedDelivery: 'Expected Delivery',
+      leadTime: 'Lead Time',
+      totalValue: 'Total Value',
+      status: 'Status',
+      items: 'Items'
+    }
   },
 
   // Common

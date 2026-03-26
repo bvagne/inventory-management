@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 Factory Inventory Management System Demo with GitHub integration - Full-stack application with Vue 3 frontend, Python FastAPI backend, and in-memory mock data (no database).
 
 ## Critical Tool Usage Rules
@@ -31,20 +33,39 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 ## Quick Start
 
 ```bash
-# Backend
-cd server
-uv run python main.py
+# Convenience scripts (starts both servers)
+./scripts/start.sh
+./scripts/stop.sh
 
-# Frontend
-cd client
-npm install && npm run dev
+# Backend only
+cd server && uv run python main.py
+
+# Frontend only
+cd client && npm install && npm run dev
 ```
+
+## Running Tests
+
+```bash
+# All backend tests
+cd tests && uv run pytest backend/ -v
+
+# Single test file
+cd tests && uv run pytest backend/test_inventory.py -v
+
+# Single test
+cd tests && uv run pytest backend/test_orders.py::test_filter_by_status -v
+```
+
+Tests use FastAPI `TestClient` directly (no running server needed). Config in `tests/pytest.ini`, fixtures in `tests/backend/conftest.py`.
 
 ## Key Patterns
 
 **Filter System**: 4 filters (Time Period, Warehouse, Category, Order Status) apply to all data via query params
 **Data Flow**: Vue filters → `client/src/api.js` → FastAPI → In-memory filtering → Pydantic validation → Computed properties
 **Reactivity**: Raw data in refs (`allOrders`, `inventoryItems`), derived data in computed properties
+**Composables**: `useFilters()` manages global filter state; `useAuth()` for user profile; `useI18n()` for translations
+**i18n**: English and Japanese supported via `client/src/locales/en.js` and `ja.js` — use `t('key')` from `useI18n()` for all UI strings
 
 ## API Endpoints
 - `GET /api/inventory` - Filters: warehouse, category
@@ -52,6 +73,9 @@ npm install && npm run dev
 - `GET /api/dashboard/summary` - All filters
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
+- `GET /api/reports/quarterly`, `/api/reports/monthly-trends` - No filters
+- Tasks CRUD: `GET/POST /api/tasks`, `DELETE /api/tasks/{id}`, `PUT /api/tasks/{id}/toggle`
+- `POST /api/purchase-orders` - Create PO from backlog item
 
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.
@@ -72,3 +96,5 @@ npm install && npm run dev
 - Status: green/blue/yellow/red
 - Charts: Custom SVG, CSS Grid for layouts
 - No emojis in UI
+
+# Always document non-obvious logic changes with comments

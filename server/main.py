@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
+from datetime import datetime, timedelta
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -80,6 +81,7 @@ class Order(BaseModel):
     actual_delivery: Optional[str] = None
     warehouse: Optional[str] = None
     category: Optional[str] = None
+    order_type: Optional[str] = None  # "restock" for RST orders, None for regular orders
 
 class DemandForecast(BaseModel):
     id: str
@@ -119,6 +121,15 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class CreateRestockOrderRequest(BaseModel):
+    items: List[dict]  # [{"sku", "name", "quantity", "unit_price"}]
+    total_value: float
+    warehouse: Optional[str] = None
+    category: Optional[str] = None
+
+# In-memory store for submitted restocking orders (reset on server restart)
+restock_orders: list = []
 
 # API endpoints
 @app.get("/")
@@ -303,6 +314,31 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.post("/api/restock-orders", response_model=Order)
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Submit a restocking order for items below reorder point"""
+    now = datetime.now()
+    order = {
+        "id": f"rst-{len(restock_orders) + 1}",
+        "order_number": f"RST-{now.year}-{str(len(restock_orders) + 1).zfill(4)}",
+        "customer": "Internal Restock",
+        "items": request.items,
+        "status": "Processing",
+        "order_type": "restock",
+        "order_date": now.isoformat(),
+        "expected_delivery": (now + timedelta(days=14)).isoformat(),
+        "total_value": request.total_value,
+        "warehouse": request.warehouse,
+        "category": request.category,
+    }
+    restock_orders.append(order)
+    return order
+
+@app.get("/api/restock-orders", response_model=List[Order])
+def get_restock_orders():
+    """Get all submitted restocking orders"""
+    return restock_orders
 
 if __name__ == "__main__":
     import uvicorn
